@@ -1,5 +1,8 @@
 import json
 import tkinter as tk
+import socket
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 # Handles the game board
 class Board:
@@ -307,10 +310,15 @@ class SaveLoad:
             "move_history": move.move_history
         }
 
-        # Write the saved game data to the .json file
-        with open("savegame.json", "w") as file:
-            json.dump(saved_data, file)
+        try:
+            with open("savegame.json", "w") as file:
+                json.dump(saved_data, file)
 
+            return True
+
+        except OSError:
+            return False
+        
     # Loads the previously saved game from the .json file
     def load_game(self, board, move):
 
@@ -333,8 +341,300 @@ class SaveLoad:
             return True
         
         # Return False if there is no saved game file
-        except FileNotFoundError:
+        except Exception:
             return False
+
+# Sends save and load requests to the server
+class GameClient:
+
+    def __init__(self, host="127.0.0.1", port=5000):
+
+        self.host = host
+        self.port = port
+        self.client = None
+        self.connection_file = None
+
+    # Connects to the server
+    def connect_to_server(self):
+
+        try:
+            self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self.client.connect((self.host, self.port))
+            self.connection_file = self.client.makefile("rb")
+
+            return True
+
+        except OSError:
+            self.close_connection()
+            return False
+
+    # Sends a message and receives a response
+    def send_message(self, message):
+
+        if self.connection_file == None:
+            return None
+
+        try:
+            # Convert the message into JSON
+            message = json.dumps(message).encode("utf-8") + b"\n"
+
+            # Send the message to the server
+            self.client.sendall(message)
+
+            # Receive the server response
+            data = self.connection_file.readline()
+
+            if not data:
+                return None
+
+            # Convert the response into a dictionary
+            return json.loads(data.decode("utf-8"))
+
+        except Exception:
+            print("Could not send or receive message.")
+            return None
+
+    # Requests the server to save the game
+    def save_game(self, board, move):
+
+        game_data = {
+            "board": board.board,
+            "current_player": move.current_player,
+            "move_history": move.move_history
+        }
+
+        return self.send_message({
+            "type": "save_game",
+            "data": game_data
+        })
+
+    # Requests the server to load the game
+    def load_game(self):
+
+        return self.send_message({
+            "type": "load_game"
+        })
+
+    # Closes the client connection
+    def close_connection(self):
+
+        if self.connection_file != None:
+            self.connection_file.close()
+            self.connection_file = None
+
+        if self.client != None:
+            self.client.close()
+            self.client = None
+
+# Handles socket requests from clients
+class GameServer:
+
+    def __init__(self, board, move, saved_load, host="127.0.0.1", port=5000):
+
+        self.board = board
+        self.move = move
+        self.saved_load = saved_load
+        self.host = host
+        self.port = port
+        self.server = None
+
+        # Used to tell the GUI when the server is ready
+        self.server_ready = False
+
+        self.server_started = False
+
+        # Used to stop the server
+        self.stop_server = False
+
+    # Starts the server
+    def start_server(self):
+
+        try:
+            # Create a TCP socket
+            self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+            self.server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+
+            # Bind the server to its address
+            self.server.bind((self.host, self.port))
+
+            # Listen for client connections
+            self.server.listen()
+
+            # Allow the accept loop to check whether it should stop
+            self.server.settimeout(0.5)
+
+            # Tell the GUI that the server is ready
+            self.server_started = True
+            self.server_ready = True
+
+            print("Server started. Waiting for a client...")
+
+            # Keep accepting clients until the server is stopped
+            while self.stop_server == False:
+
+                try:
+
+                    connection, address = self.server.accept()
+
+                    print(f"Client connected: {address}")
+
+                    # Handle messages from the client
+                    self.handle_client(connection)
+
+                except TimeoutError:
+                    pass
+
+                except OSError:
+
+                    if not self.stop_server:
+                        print("Could not accept client connection.")
+
+                    break
+
+        except OSError:
+            print("Could not start the server.")
+
+            self.server_started = False
+            self.server_ready = True
+
+        if self.server != None:
+
+            self.server.close()
+            self.server = None
+
+        print("Server closed.")
+
+    # Receives and handles client messages
+    def handle_client(self, connection):
+
+        try:
+            # Create a file-like connection
+            with connection.makefile("rwb") as connection_file:
+
+                while True:
+
+                    # Receive one complete message
+                    data = connection_file.readline()
+
+                    if not data:
+                        break
+
+                    try:
+
+                        # Convert the message into a dictionary
+                        message = json.loads(data.decode("utf-8"))
+
+                        # Handle the client's request
+                        response = self.handle_message(message)
+
+                    except Exception:
+
+                        response = {
+                            "success": False,
+                            "message": "Invalid client message."
+                        }
+
+                    # Convert the response into JSON
+                    response = json.dumps(response).encode("utf-8") + b"\n"
+
+                    # Send the response back to the client
+                    connection_file.write(response)
+                    connection_file.flush()
+
+                connection_file.close()
+
+        except OSError:
+            print("Could not handle client message.")
+
+        connection.close()
+        print("Client disconnected.")
+
+    # Handles save and load requests
+    def handle_message(self, message):
+
+        if type(message) != dict:
+            return {
+                "success": False,
+                "message": "Invalid message."
+            }
+
+        message_type = message.get("type")
+
+        # Handle a save request
+        if message_type == "save_game":
+
+            game_data = message.get("data")
+
+            if type(game_data) != dict:
+                return {
+                    "success": False,
+                    "message": "Invalid game data."
+                }
+
+
+            try:
+                self.board.board = game_data["board"]
+                self.move.current_player = game_data["current_player"]
+
+                self.move.move_history = []
+
+                for item in game_data.get("move_history", []):
+                    self.move.move_history.append((item[0], item[1], item[2]))
+
+                # Use SaveLoad to save the game
+                if self.saved_load.save_game(self.board, self.move):
+
+                    return {
+                        "success": True,
+                        "message": "Game saved successfully."
+                    }
+
+                return {
+                    "success": False,
+                    "message": "Could not save the game."
+                }
+
+            except Exception:
+                return {
+                    "success": False,
+                    "message": "Invalid game data."
+                }
+
+        # Handle a load request
+        elif message_type == "load_game":
+
+            # Use SaveLoad to load the game
+            if self.saved_load.load_game(self.board, self.move):
+
+                return {
+                    "success": True,
+                    "message": "Game loaded successfully.",
+                    "board": self.board.board,
+                    "current_player": self.move.current_player,
+                    "move_history": self.move.move_history
+                }
+
+            return {
+                "success": False,
+                "message": "Could not load the game."
+            }
+
+        return {
+            "success": False,
+            "message": "Unknown message type."
+        }
+
+    # Closes the server
+    def close_server(self):
+
+        self.stop_server = True
+
+        if self.server != None:
+            try:
+                self.server.close()
+            except OSError:
+                pass
 
 # Creates the Connect Four game window using Tkinter
 class GameGUI(tk.Tk):
@@ -347,8 +647,35 @@ class GameGUI(tk.Tk):
         self.board = board
         self.move = move
         self.saved_load = saved_load
+        
         self.game_over = False
         self.resizable(False, False)
+
+        # Start the server in the background
+        self.executor = ThreadPoolExecutor(max_workers=1)
+
+        self.game_server = GameServer(
+            self.board,
+            self.move,
+            self.saved_load
+        )
+
+        self.server_future = self.executor.submit(self.game_server.start_server)
+
+        # Wait briefly for the server to start
+        attempts = 0
+
+        while self.game_server.server_ready == False and attempts < 30:
+            time.sleep(0.1)
+            attempts += 1
+
+        # Connect the client to the server
+        self.game_client = GameClient()
+
+        self.client_connected = False
+
+        if self.game_server.server_started == True:
+            self.client_connected = self.game_client.connect_to_server()
 
         # Set the title of the game window
         self.title("Connect Four")
@@ -410,6 +737,7 @@ class GameGUI(tk.Tk):
 
             self.cell_labels.append(label_row)
 
+        # Button to save a game
         tk.Button(
             self,
             text="Save Game",
@@ -453,16 +781,25 @@ class GameGUI(tk.Tk):
         tk.Button(
             self,
             text="Quit",
-            command=self.destroy,
+            command=self.quit_game,
             width=12
         ).grid(row=8, column=5, columnspan=2, padx=3, pady=15)
         
         # Update the board so it displays the current game state
         self.refresh_board()
 
-        # Load a saved game automatically if this option is enabled
+        # Display connection status
+        if self.client_connected == False:
+            self.status.config(text="Could not connect to game server.")
+        else:
+            self.status.config(text="Connected! Player X's turn.")
+
+        # Load a saved game if requested
         if load_on_start:
             self.load_game()
+
+        # Make sure that the Quit butrton cleanup also runs
+        self.protocol("WM_DELETE_WINDOW", self.quit_game)
 
     # Handles a player clicking one of the column buttons
     def play_move(self, column):
@@ -517,7 +854,6 @@ class GameGUI(tk.Tk):
 
         # Enable the column buttons again
         for button in self.column_buttons:
-
             button.config(state="normal")
 
         # Keep the buttons disabled if the game is over
@@ -526,43 +862,69 @@ class GameGUI(tk.Tk):
             for button in self.column_buttons:
                 button.config(state="disabled")
 
-    # Saves the current game when the save button is clicked
+    # Saves the game by sending a message to the server
     def save_game(self):
 
-        self.saved_load.save_game(self.board, self.move)
+        if self.client_connected == False:
+            self.status.config(text="Not connected to the game server.")
+            return
 
-        # Show a message to confirm that the game was saved
-        self.status.config(text="Game saved!")
+        response = self.game_client.save_game(self.board, self.move)
 
-    # Loads the last saved game when the load button is clicked
+        if response != None and response.get("success") == True:
+            self.status.config(text=response.get("message"))
+        else:
+            self.status.config(text="Could not save the game.")
+
+     # Loads the game by sending a message to the server
     def load_game(self):
 
-        # Check if a saved game was successfully loaded
-        if self.saved_load.load_game(self.board, self.move):
-            # Update the board to show the loaded game
+        if self.client_connected == False:
+            self.status.config(text="Not connected to the game server.")
+            return
+
+        response = self.game_client.load_game()
+
+        if response != None and response.get("success") == True:
+
+            self.board.board = response["board"]
+            self.move.current_player = response["current_player"]
+
+            self.move.move_history = []
+
+            for item in response.get("move_history", []):
+                self.move.move_history.append((item[0], item[1], item[2]))
+
+            self.game_over = False
+
             self.refresh_board()
 
-            # Get the player whose turn it is after loading
             player = self.move.players[self.move.current_player]
 
-            # Show that the game was loaded and whose turn it is
             self.status.config(text=f"Game loaded! Player {player}'s turn.")
+
         else:
-            # Show a message if there is no saved game to load
-            self.status.config(text="No saved game found.")
+            self.status.config(text="Could not load the game.")
 
     # Resets everything to start a fresh new game
     def new_game(self):
 
+        # Reset the board
         self.board.reset()
-        self.move.current_player = 0
-        self.move.move_history = []
-        self.game_over = False
-
-        # Refresh the board so all the pieces disappear
-        self.refresh_board()
 
         # Set the turn back to player X
+        self.move.current_player = 0
+
+        # Clear the move history
+        self.move.move_history = []
+
+        # Allow the game to continue
+        self.game_over = False
+
+        # Refresh the board
+        self.refresh_board()
+
+        # Update the message
         self.status.config(text="New game! Player X's turn.")
 
     # Undoes the most recent move
@@ -587,3 +949,18 @@ class GameGUI(tk.Tk):
             self.status.config(text=f"Suggested move: Column {column + 1}!")
         else:
             self.status.config(text="No available moves!")
+
+    # Closes the game and its connections
+    def quit_game(self):
+
+        if self.client_connected == True:
+            self.game_client.close_connection()
+
+        # Stop the server
+        self.game_server.close_server()
+
+        #Shut down the background thread pool
+        self.executor.shutdown(False)
+
+        # Close the game window
+        self.destroy()
