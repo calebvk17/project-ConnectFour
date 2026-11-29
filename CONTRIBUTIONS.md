@@ -73,5 +73,5 @@ Worked example:
 | Student | Data structure | Algorithm strategy | Sockets | Concurrency |
 |---------|----------------|--------------------|---------|-------------|
 | Alvin Joji John  |                |                    |         |             |
-| Caleb Van Kampen | 55486a1               | 2db2420                   |         |             |
+| Caleb Van Kampen | 55486a1 | 2db2420 | caeea7e |             |
 | Loaghan Vivares  |                |                    |         |             |
