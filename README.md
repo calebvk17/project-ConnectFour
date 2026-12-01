@@ -2,7 +2,7 @@
 
 ## The Application
 
-We are building a Connect Four game that players can play through a GUI or the terminal. Players take turns dropping pieces into columns on the game board. The application includes features such as saving and loading games, win and draw detection, move history, undo, a hint system, and a leaderboard. Also, a client and server communicate using TCP sockets in order to handle save and load requests.
+We are building a Connect Four game that players can play through a GUI or the terminal. Players take turns dropping pieces into columns on the game board. The application includes features such as saving and loading games, win and draw detection, move history, undo, a hint system, and a leaderboard. Also, a client and server communicate using TCP sockets in order to handle save and load requests, and two players can play against each other online through a multiplayer server.
 
 ## Features (Current)
 
@@ -18,16 +18,23 @@ We are building a Connect Four game that players can play through a GUI or the t
 - --stats-file command-line option to choose where the leaderboard is saved.
 - --load command-line option to automatically load a previously saved game when starting the application.
 - Client and server communication using TCP sockets for save and load requests.
+- Two-player online multiplayer over TCP sockets. One player hosts and two players join. The first to connect is X and the second is O.
+- The multiplayer server uses one thread per player and a lock to protect the shared board.
+- Moves are sent as plain text. The server checks the turn and the column, then detects wins and draws with WinChecker.
+- Online game results are recorded on the leaderboard and saved to the CSV file.
+- If a player disconnects during a game, the other player wins.
+- Menu options to host an online game or join one.
 
 ## Additional Command-Line Options
 
 - --win-length command-line option in win_check.py to choose the number of consecutive pieces required to win (3–7) when running that file directly.
-
+- --host and --port command-line options in main.py to choose the address and port used for online play (defaults 127.0.0.1 and 5050).
 ## Planned Features
 
 - AI opponent that can play against the user.
 - Automatically recording game results on the leaderboard.
 - Game rooms and full multiplayer networking, allowing players to connect and play against each other.
+- Automatically recording results of local games (GUI and terminal) on the leaderboard. Online games are already recorded.
 
 ## How to Play
 
@@ -66,6 +73,8 @@ Our Connect Four project has four main components the client, server, game engin
 **Client:** The client is what the players interact with. We have a GUI made with Tkinter and a terminal version. Players can make moves, undo moves, request hints, and save or load games.
 
 **Server:** The server handles save and load requests from the client using sockets and TCP connections. The client sends requests in JSON format, and the server processes them and sends back a response. The server runs in the background so that the GUI can still be used normally.
+
+**Multiplayer:** The multiplayer server (`MultiplayerServer` in `multiplayer_server.py`) waits for two TCP connections. Each client's first message is its name. The first connection plays X and the second plays O. The server then starts one thread per player, and each thread waits on its own player's socket, so one player waiting never blocks the other. A `threading.Lock` protects the shared board and turn so two moves can never change it at the same time. A move is the column number sent as plain text. The server checks that it is that player's turn and that the column is not full, places the piece with `Move`, checks for a win or draw with `WinChecker`, and sends both players the updated board as text made of X and O. Messages end with YOUR TURN or GAME OVER so the client (`multiplayer_client.py`) knows when to ask for a column or stop. Results are recorded on the `Leaderboard` and saved. This server is separate from the save/load server, which uses port 5000, while multiplayer uses port 5050. Each time the server is started it runs one game, and online play is terminal-only.
 
 **Game Engine:** The game engine handles how the game works. The Board class manages the board, the Move class handles player moves and turns, and the WinChecker class checks for wins and draws. The hint system also looks at possible moves and recommends a good column.
 

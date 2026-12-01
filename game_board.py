@@ -33,6 +33,12 @@ class Board:
             [" ", " ", " ", " ", " ", " ", " "]
         ]
 
+    def display_board(self):
+        print("\n  1 2 3 4 5 6 7")
+
+        for row in self.board:
+            print("| " + " ".join(row) + " |")
+
 # Handles player turns and placing pieces on the board
 class Move:
 

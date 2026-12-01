@@ -93,4 +93,4 @@ changed and how you tested it.
 |---------|-----------------|-------------|-----------------------------------------------|
 | Alvin Joji John |                 |             |                                               |
 | Caleb Van Kampen | ChatGPT | Helped with move-history stack, hint algorithm, socket communication, and threading | Yes - helped with code for the move-history stack, hint system, GameClient, GameServer, and background threading in GameGUI. I tested the features to make sure that they worked properly. |
-| Loaghan Vivares |                 |             |                                               |
+| Loaghan Vivares | Claude | Explaining sockets, threads, locks and JSON. Help Writing multiplayer_server.py and multiplayer_client.py, and the online menu options in main.py.              |  I understand the code and believe I can explain it.|
