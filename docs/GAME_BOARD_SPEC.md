@@ -16,7 +16,7 @@ This feature will manage the Connect Four board, player turns, and moves. It wil
 ## Steps
 
 1. Create an empty 6x7 board.
-2. Display the board in the terminal.
+2. Display the board.
 3. Ask the current player for a column.
 4. Check if the move is valid.
 5. Place the piece in the lowest available space.
