@@ -91,6 +91,6 @@ changed and how you tested it.
 
 | Student | AI tool(s) used | Used it for | Generated code? Where, and how you verified it |
 |---------|-----------------|-------------|-----------------------------------------------|
-| Alvin Joji John  |                 |             |                                               |
+| Alvin Joji John  |  ChatGPT | Explained stacks, recursive Minimax, socket communication, concurrency, and GUI integration. | Assisted in generating ai_opponent.py, ai_network.py, ai_gui.py, and integration changes in game_board.py. Corrected client references and statistics method calls. Helped with testing as well. |   |                                               |
 | Caleb Van Kampen  |                 |             |                                               |
 | Loaghan Vivares  |                 |             |                                               |
