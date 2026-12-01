@@ -43,7 +43,9 @@ We are building a Connect Four game that players can play through a GUI or the t
    - `1` to play a game in the GUI.
    - `2` to play a game in the terminal.
    - `3` to view the leaderboard.
-   - `4` to quit.
+   - `4` to play a game online.
+   - `5` to host an online game
+   - `6` to quit.
 3. During a game, enter a column number from 1 to 7 to drop a piece.
 4. Use the available game controls to undo a move or request a hint.
 5. Use the save and load options to save or restore a game.
