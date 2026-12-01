@@ -4,6 +4,7 @@ import socket
 import time
 from concurrent.futures import ThreadPoolExecutor
 from ai_network import handle_ai_request
+from ai_gui import AIGameController
 
 # Handles the game board
 class Board:
@@ -654,6 +655,8 @@ class GameGUI(tk.Tk):
         self.saved_load = saved_load
         
         self.game_over = False
+        # Initialize the AI gameplay controller
+        self.ai_game = AIGameController(self)
         self.resizable(False, False)
 
         # Start the server in the background
@@ -789,6 +792,13 @@ class GameGUI(tk.Tk):
             command=self.quit_game,
             width=12
         ).grid(row=8, column=5, columnspan=2, padx=3, pady=15)
+
+         #Button to play against the AI
+        tk.Button(
+            self,
+            text="Play vs AI",
+            command=self.ai_game.start_ai_game
+        ).grid(row=9, column=0, columnspan=7, sticky="ew")
         
         # Update the board so it displays the current game state
         self.refresh_board()
@@ -808,6 +818,11 @@ class GameGUI(tk.Tk):
 
     # Handles a player clicking one of the column buttons
     def play_move(self, column):
+
+        # Use the AI controller when AI mode is enabled
+        if self.ai_game.ai_mode:
+            self.ai_game.play_move(column)
+            return
 
         # Do not allow any more moves if the game is over
         if self.game_over == True:
@@ -870,6 +885,15 @@ class GameGUI(tk.Tk):
     # Saves the game by sending a message to the server
     def save_game(self):
 
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
+        # Prevent save/load from disrupting AI gameplay
+        if self.ai_game.ai_mode:
+            self.status.config(text="Save/load unavailable in AI mode.")
+            return
+
         if self.client_connected == False:
             self.status.config(text="Not connected to the game server.")
             return
@@ -883,6 +907,15 @@ class GameGUI(tk.Tk):
 
      # Loads the game by sending a message to the server
     def load_game(self):
+                
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
+        # Prevent save/load from disrupting AI gameplay
+        if self.ai_game.ai_mode:
+            self.status.config(text="Save/load unavailable in AI mode.")
+            return
 
         if self.client_connected == False:
             self.status.config(text="Not connected to the game server.")
@@ -914,6 +947,13 @@ class GameGUI(tk.Tk):
     # Resets everything to start a fresh new game
     def new_game(self):
 
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
+        # Return to normal two-player mode
+        self.ai_game.ai_mode = False
+
         # Reset the board
         self.board.reset()
 
@@ -935,6 +975,15 @@ class GameGUI(tk.Tk):
     # Undoes the most recent move
     def undo_move(self):
 
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
+        # Prevent undo from disrupting AI turn order
+        if self.ai_game.ai_mode:
+            self.status.config(text="Undo is unavailable in AI mode.")
+            return
+
         if self.move.undo_move(self.board):
             # Update the board to remove the undone piece
             self.refresh_board()
@@ -948,6 +997,10 @@ class GameGUI(tk.Tk):
     # Shows the player which column is recommended
     def show_hint(self):
 
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
         column = self.move.get_hint_column(self.board)
 
         if column != None:
@@ -958,6 +1011,10 @@ class GameGUI(tk.Tk):
     # Closes the game and its connections
     def quit_game(self):
 
+        # Prevent conflicting actions while the AI is thinking
+        if self.ai_game.worker.future is not None:
+            return
+
         if self.client_connected == True:
             self.game_client.close_connection()
 
@@ -966,6 +1023,9 @@ class GameGUI(tk.Tk):
 
         #Shut down the background thread pool
         self.executor.shutdown(False)
+
+        # Shut down the AI background worker
+        self.ai_game.worker.shutdown()
 
         # Close the game window
         self.destroy()
