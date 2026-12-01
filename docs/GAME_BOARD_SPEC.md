@@ -2,7 +2,7 @@
 
 ## What It Does
 
-This feature will manage the Connect Four board, player turns, and moves. It will check whether moves are valid, it will place player pieces on the board, keep track of the game state, allow players to undo moves, and it will allow the game state to be saved and loaded.
+This feature will manage the Connect Four board, player turns, and moves. It will check whether moves are valid, it will place player pieces on the board, keep track of the game state, allow players to undo their moves, and it will allow the game state to be saved and loaded.
 
 ## Data Needed
 
