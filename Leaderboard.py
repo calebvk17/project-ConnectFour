@@ -1,27 +1,40 @@
 import csv
 import tkinter as tk
 
+def merge(left: list, right: list):
+    """Join two sorted lists into one sorted list (most wins first)."""
+    result: list = []
+    i = 0
+    j = 0
+
+    while i < len(left) and j < len(right):
+        if left[i][1] >= right[j][1]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    # One list ran out, so add whatever is left of the other
+    return result + left[i:] + right[j:]
+
 def stats_sort(stats: list):
-    """Sort the list of stats by wins, using recursion."""
+    """Merge sort (divide and conquer): split in half, sort each half, merge."""
 
-    if len(stats) == 0:
-        return []
+    if len(stats) <= 1:
+        return stats
 
-    winner: str = stats[0]
+    middle = len(stats) // 2
+    left = stats_sort(stats[:middle])
+    right = stats_sort(stats[middle:])
 
-    for stat in stats:
-        if stat[1] > winner[1]:
-            winner = stat
+    return merge(left, right)
 
-    stats_temp: list = stats.copy()
-    stats_temp.remove(winner)
-
-    return [winner] + stats_sort(stats_temp)
-    
 class Leaderboard:
     def __init__(self, filename):
         self.stats: dict[str, dict[str, int]] = {}
         self.filename: str = filename
+        self.recent: list[str] = []  # stack of recent results, newest at the end
 
     def add_player(self, name):
         """Add the player with all counts at 0, if not already there."""
@@ -35,6 +48,7 @@ class Leaderboard:
 
         self.stats[winner]["wins"] += 1
         self.stats[loser]["losses"] += 1
+        self.recent.append(f"{winner} beat {loser}")  # push
 
     def record_draw(self, player1, player2):
         """Both players +1 draw."""
@@ -42,6 +56,7 @@ class Leaderboard:
         self.add_player(player2)
         self.stats[player1]["draws"] += 1
         self.stats[player2]["draws"] += 1
+        self.recent.append(f"{player1} drew with {player2}")  # push
 
     def get_sorted(self):
         """Turn self.stats into a list and return it sorted by wins,
@@ -74,7 +89,7 @@ class Leaderboard:
         '''Uses tkinter to make a GUI for the leaderboard.'''
         window = tk.Tk()
         window.title("Leaderboard")
-        window.geometry("400x300")
+        window.geometry("400x400")
 
         title = tk.Label(window, text="Leaderboard", font=("Arial", 16))
         title.pack(pady=10)
@@ -88,6 +103,15 @@ class Leaderboard:
         for rank, stat in enumerate(sorted_stats, 1):
             text = f"{rank}. {stat[0]} - {stat[1]}W {stat[2]}L {stat[3]}D"
             tk.Label(window, text=text).pack()
+
+        tk.Label(window, text="Recent games", font=("Arial", 12)).pack(pady=(15, 0))
+
+        stack = self.recent.copy()
+        shown = 0
+
+        while len(stack) > 0 and shown < 3:
+            tk.Label(window, text=stack.pop()).pack()  # pop gives the newest first
+            shown += 1
 
         tk.Button(window, text="Close", command=window.destroy).pack(pady=10)
         window.mainloop()
