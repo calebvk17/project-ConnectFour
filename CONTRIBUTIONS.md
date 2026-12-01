@@ -74,4 +74,4 @@ Worked example:
 |---------|----------------|--------------------|---------|-------------|
 | Alvin Joji John  |                |                    |         |             |
 | Caleb Van Kampen | 55486a1 | 2db2420 | caeea7e | 0d1f84b |
-| Loaghan Vivares  |                |                    |6cd327b|6cd327b|
+| Loaghan Vivares  |ae84254|ae84254|6cd327b|6cd327b|
