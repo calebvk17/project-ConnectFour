@@ -14,7 +14,7 @@ We are building a Connect Four game that players can play through a GUI or the t
 - Hint system that recommends a good column based on possible moves.
 - Leaderboard saved to and loaded from a CSV file.
 - Leaderboard window built with Tkinter.
-- Startup menu with options to play a game, view the leaderboard, or quit.
+- Startup menu with options to play a game, view the leaderboard, play online, host an online game, or quit.
 - --stats-file command-line option to choose where the leaderboard is saved.
 - --load command-line option to automatically load a previously saved game when starting the application.
 - Client and server communication using TCP sockets for save and load requests.
@@ -23,12 +23,12 @@ We are building a Connect Four game that players can play through a GUI or the t
 - Moves are sent as plain text. The server checks the turn and the column, then detects wins and draws with WinChecker.
 - Online game results are recorded on the leaderboard and saved to the CSV file.
 - If a player disconnects during a game, the other player wins.
-- Menu options to host an online game or join one.
 
 ## Additional Command-Line Options
 
 - --win-length command-line option in win_check.py to choose the number of consecutive pieces required to win (3–7) when running that file directly.
 - --host and --port command-line options in main.py to choose the address and port used for online play (defaults 127.0.0.1 and 5050).
+
 ## Planned Features
 
 - AI opponent that can play against the user.
