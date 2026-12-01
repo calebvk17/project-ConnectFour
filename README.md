@@ -6,23 +6,26 @@ We are building a Connect Four game that players can play through a GUI or the t
 
 ## Features (Current)
 
+- Startup menu with options to play a game, view the leaderboard, play online, host an online game, or quit.
 - Connect Four board displayed in the GUI and terminal, with pieces dropped into columns 1–7.
 - Switching turns between players.
 - Win and draw detection.
 - Save and load a game using a JSON file.
 - Move history and the ability to undo moves.
 - Hint system that recommends a good column based on possible moves.
+- AI opponent that can play against the user.
+- Full multiplayer networking, allowing players to connect and play against each other.
+- Automatically recording game results on the leaderboard.
 - Leaderboard saved to and loaded from a CSV file.
 - Leaderboard window built with Tkinter.
-- Startup menu with options to play a game, view the leaderboard, play online, host an online game, or quit.
-- --stats-file command-line option to choose where the leaderboard is saved.
-- --load command-line option to automatically load a previously saved game when starting the application.
 - Client and server communication using TCP sockets for save and load requests.
 - Two-player online multiplayer over TCP sockets. One player hosts and two players join. The first to connect is X and the second is O.
 - The multiplayer server uses one thread per player and a lock to protect the shared board.
 - Moves are sent as plain text. The server checks the turn and the column, then detects wins and draws with WinChecker.
 - Online game results are recorded on the leaderboard and saved to the CSV file.
 - If a player disconnects during a game, the other player wins.
+- --stats-file command-line option to choose where the leaderboard is saved.
+- --load command-line option to automatically load a previously saved game when starting the application.
 
 ## Additional Command-Line Options
 
@@ -31,10 +34,9 @@ We are building a Connect Four game that players can play through a GUI or the t
 
 ## Planned Features
 
-- AI opponent that can play against the user.
-- Automatically recording game results on the leaderboard.
-- Game rooms and full multiplayer networking, allowing players to connect and play against each other.
-- Automatically recording results of local games (GUI and terminal) on the leaderboard. Online games are already recorded.
+- Game rooms to allow multiple games happening at a time.
+- Leaderboard to work for the GUI when there is only one client.
+- Player statistics to display the statistics of opposing players and players on the leaderboard.
 
 ## How to Play
 
@@ -47,7 +49,7 @@ We are building a Connect Four game that players can play through a GUI or the t
    - `5` to host an online game
    - `6` to quit.
 3. During a game, enter a column number from 1 to 7 to drop a piece.
-4. Use the available game controls to undo a move or request a hint.
+4. Use the available game controls to undo a move, request a hint, or play against an AI opponent.
 5. Use the save and load options to save or restore a game.
 
 ## The Team
@@ -70,7 +72,7 @@ python main.py
 
 ## Design
 
-Our Connect Four project has four main components the client, server, game engine, and storage.
+Our Connect Four project has four main components the client, server, multiplayer, game engine, and storage.
 
 **Client:** The client is what the players interact with. We have a GUI made with Tkinter and a terminal version. Players can make moves, undo moves, request hints, and save or load games.
 
