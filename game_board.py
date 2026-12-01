@@ -26,7 +26,6 @@ class Board:
     
     # Clears the board and makes every spot empty again
     def reset(self):
-
         self.board = [
             [" ", " ", " ", " ", " ", " ", " "],
             [" ", " ", " ", " ", " ", " ", " "],
@@ -50,7 +49,6 @@ class Move:
 
     # Check if the player chooses to save, load or place a piece
     def get_move(self):
-
         # Keep asking until the player enters a valid option
         while True:
 
@@ -74,7 +72,6 @@ class Move:
 
     # Recursively looks for an empty spot in the selected column 
     def find_open_row(self, board, column, row):
-
         # Stop searching if there are no more rows left
         if row < 0:
             return None
@@ -88,7 +85,6 @@ class Move:
 
     # Places the current player's piece in the selected column
     def make_move(self, board, column):
-
         # Find the lowest empty spot in the column
         row = self.find_open_row(board, column, self.rows - 1)
 
@@ -103,17 +99,14 @@ class Move:
 
     # Checks if the selected column has space for another piece
     def is_valid_move(self, board, column):
-
         return board.board[0][column] == " "
 
     # Switches between player X and player O
     def switch_player(self):
-
         self.current_player = 1 - self.current_player
 
     # Undoes the most recent move
     def undo_move(self, board):
-
         if len(self.move_history) > 0:
 
             # Pop the most recent move off of the stack
@@ -131,7 +124,6 @@ class Move:
 
     # Checks if placing a place in a column would create four in a row
     def would_win(self, board, column, symbol):
-
         row = self.find_open_row(board, column, self.rows - 1)
 
         if row == None:
@@ -171,7 +163,6 @@ class Move:
 
     # Gives a score to a possible board position
     def evaluate_board(self, board, symbol):
-
         opponent = self.players[1 - self.current_player]
 
         score = 0
@@ -227,11 +218,11 @@ class Move:
                         # Check positions where the opponent has three connected pieces
                         if own == 0 and enemy == 3 and empty == 1:
                             score -= 80
+
         return score
     
     # Finds the best column to recommend to the player
     def get_hint_column(self, board):
-
         player = self.players[self.current_player]
         opponent = self.players[1 - self.current_player]
 
@@ -283,7 +274,7 @@ class Move:
                     if self.would_win(board, next_col, opponent):
                         opponent_threats += 1
 
-            # Evaluate the resulting bvoard
+            # Evaluate the resulting board
             score = self.evaluate_board(board, player)
 
             # Discourage moves that allow the opponent to win
@@ -294,7 +285,7 @@ class Move:
                 best_score = score
                 best_column = col
 
-            # Remove trhe temporary piece
+            # Remove the temporary piece
             board.board[row][col] = " "
 
         return best_column
@@ -304,7 +295,6 @@ class SaveLoad:
 
     # Saves the current board and player turn to a .json file
     def save_game(self, board, move):
-
         # Stores the board and current player in a dictionary
         saved_data = {
             "board": board.board,
@@ -323,7 +313,6 @@ class SaveLoad:
         
     # Loads the previously saved game from the .json file
     def load_game(self, board, move):
-
         try:
             # Open the file and read the saved game data
             with open("savegame.json") as file:
@@ -350,7 +339,6 @@ class SaveLoad:
 class GameClient:
 
     def __init__(self, host="127.0.0.1", port=5000):
-
         self.host = host
         self.port = port
         self.client = None
@@ -358,7 +346,6 @@ class GameClient:
 
     # Connects to the server
     def connect_to_server(self):
-
         try:
             self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             self.client.connect((self.host, self.port))
@@ -372,10 +359,9 @@ class GameClient:
 
     # Sends a message and receives a response
     def send_message(self, message):
-
         if self.connection_file == None:
             return None
-
+        
         try:
             # Convert the message into JSON
             message = json.dumps(message).encode("utf-8") + b"\n"
@@ -397,14 +383,7 @@ class GameClient:
             return None
 
     # Requests the server to save the game
-    def save_game(self, board, move):
-
-        game_data = {
-            "board": board.board,
-            "current_player": move.current_player,
-            "move_history": move.move_history
-        }
-
+    def save_game(self, game_data):
         return self.send_message({
             "type": "save_game",
             "data": game_data
@@ -412,14 +391,12 @@ class GameClient:
 
     # Requests the server to load the game
     def load_game(self):
-
         return self.send_message({
             "type": "load_game"
         })
 
     # Closes the client connection
     def close_connection(self):
-
         if self.connection_file != None:
             self.connection_file.close()
             self.connection_file = None
@@ -432,7 +409,6 @@ class GameClient:
 class GameServer:
 
     def __init__(self, board, move, saved_load, host="127.0.0.1", port=5000):
-
         self.board = board
         self.move = move
         self.saved_load = saved_load
@@ -450,7 +426,6 @@ class GameServer:
 
     # Starts the server
     def start_server(self):
-
         try:
             # Create a TCP socket
             self.server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -509,7 +484,6 @@ class GameServer:
 
     # Receives and handles client messages
     def handle_client(self, connection):
-
         try:
             # Create a file-like connection
             with connection.makefile("rwb") as connection_file:
@@ -554,7 +528,6 @@ class GameServer:
 
     # Handles save and load requests
     def handle_message(self, message):
-
         if type(message) != dict:
             return {
                 "success": False,
@@ -633,7 +606,6 @@ class GameServer:
 
     # Closes the server
     def close_server(self):
-
         self.stop_server = True
 
         if self.server != None:
@@ -646,7 +618,6 @@ class GameServer:
 class GameGUI(tk.Tk):
 
     def __init__(self, board, move, saved_load, load_on_start=False):
-
         super().__init__()
 
         # Store the game objects so that they can be used throughout the class
@@ -659,8 +630,13 @@ class GameGUI(tk.Tk):
         self.ai_game = AIGameController(self)
         self.resizable(False, False)
 
-        # Start the server in the background
+        # Starts the server in the background
         self.executor = ThreadPoolExecutor(max_workers=1)
+
+        # Handles save/load requests in the background
+        self.file_executor = ThreadPoolExecutor(max_workers=1)
+        self.save_load_future = None
+        self.save_load_type = None
 
         self.game_server = GameServer(
             self.board,
@@ -813,7 +789,7 @@ class GameGUI(tk.Tk):
         if load_on_start:
             self.load_game()
 
-        # Make sure that the Quit butrton cleanup also runs
+        # Make sure that the Quit button cleanup also runs
         self.protocol("WM_DELETE_WINDOW", self.quit_game)
 
     # Handles a player clicking one of the column buttons
@@ -837,6 +813,12 @@ class GameGUI(tk.Tk):
             # Update the GUI so that it shows the new piece
             self.refresh_board()
 
+            # Check whether the current player has won or drawn
+            player = self.move.players[self.move.current_player]
+
+            if self.ai_game.check_game_over(player):
+                return
+
             # Switch to the other player's turn
             self.move.switch_player()
             player = self.move.players[self.move.current_player]
@@ -849,7 +831,6 @@ class GameGUI(tk.Tk):
 
     # Updates the GUI to match what is currently on the game board
     def refresh_board(self):
-
         for row in range(self.board.rows):
 
             for col in range(self.board.cols):
@@ -882,7 +863,7 @@ class GameGUI(tk.Tk):
             for button in self.column_buttons:
                 button.config(state="disabled")
 
-    # Saves the game by sending a message to the server
+    # Saves the game using a background thread
     def save_game(self):
 
         # Prevent conflicting actions while the AI is thinking
@@ -894,20 +875,36 @@ class GameGUI(tk.Tk):
             self.status.config(text="Save/load unavailable in AI mode.")
             return
 
+        # Check the server connection
         if self.client_connected == False:
             self.status.config(text="Not connected to the game server.")
             return
 
-        response = self.game_client.save_game(self.board, self.move)
+        # Prevent overlapping save/load requests
+        if self.save_load_future != None:
+            self.status.config(text="Please wait for the current request.")
+            return
 
-        if response != None and response.get("success") == True:
-            self.status.config(text=response.get("message"))
-        else:
-            self.status.config(text="Could not save the game.")
+        # Collect the current game information
+        game_data = {
+            "board": [row[:] for row in self.board.board],
+            "current_player": self.move.current_player,
+            "move_history": self.move.move_history[:]
+        }
 
-     # Loads the game by sending a message to the server
+        # Send the save request in a background thread
+        self.save_load_future = self.file_executor.submit(
+            self.game_client.save_game,
+            game_data
+        )
+
+        self.save_load_type = "save"
+        self.status.config(text="Saving game...")
+        self.after(100, self.check_save_load)
+
+    # Loads the game using a background thread
     def load_game(self):
-                
+
         # Prevent conflicting actions while the AI is thinking
         if self.ai_game.worker.future is not None:
             return
@@ -917,32 +914,22 @@ class GameGUI(tk.Tk):
             self.status.config(text="Save/load unavailable in AI mode.")
             return
 
+        # Check the server connection
         if self.client_connected == False:
             self.status.config(text="Not connected to the game server.")
             return
 
-        response = self.game_client.load_game()
+        # Prevent overlapping save/load requests
+        if self.save_load_future != None:
+            self.status.config(text="Please wait for the current request.")
+            return
 
-        if response != None and response.get("success") == True:
+        # Send the load request in a background thread
+        self.save_load_future = self.file_executor.submit(self.game_client.load_game)
 
-            self.board.board = response["board"]
-            self.move.current_player = response["current_player"]
-
-            self.move.move_history = []
-
-            for item in response.get("move_history", []):
-                self.move.move_history.append((item[0], item[1], item[2]))
-
-            self.game_over = False
-
-            self.refresh_board()
-
-            player = self.move.players[self.move.current_player]
-
-            self.status.config(text=f"Game loaded! Player {player}'s turn.")
-
-        else:
-            self.status.config(text="Could not load the game.")
+        self.save_load_type = "load"
+        self.status.config(text="Loading game...")
+        self.after(100, self.check_save_load)
 
     # Resets everything to start a fresh new game
     def new_game(self):
@@ -1015,17 +1002,70 @@ class GameGUI(tk.Tk):
         if self.ai_game.worker.future is not None:
             return
 
+        # Wait for any pending save/load request before closing
+        if self.save_load_future is not None:
+            return
+
         if self.client_connected == True:
             self.game_client.close_connection()
 
         # Stop the server
         self.game_server.close_server()
 
-        #Shut down the background thread pool
+        # Shut down the background thread pool
         self.executor.shutdown(False)
 
         # Shut down the AI background worker
         self.ai_game.worker.shutdown()
+        self.file_executor.shutdown(False)
 
         # Close the game window
         self.destroy()
+
+    # Checks when the socket request has finished
+    def check_save_load(self):
+        if self.save_load_future == None:
+            return
+
+        # Check if the background task is finished
+        if self.save_load_future.done() == False:
+            self.after(100, self.check_save_load)
+            return
+
+        try:
+            response = self.save_load_future.result()
+        except Exception:
+            response = None
+
+        operation = self.save_load_type
+
+        self.save_load_future = None
+        self.save_load_type = None
+
+        if response == None:
+            self.status.config(text="Request failed.")
+            return
+
+        if operation == "save":
+            if response.get("success") == True:
+                self.status.config(text="Game saved successfully.")
+            else:
+                self.status.config(text="Could not save the game.")
+        elif operation == "load":
+            if response.get("success") == True:
+                saved_data = response
+
+                self.board.board = saved_data["board"]
+                self.move.current_player = saved_data["current_player"]
+
+                self.move.move_history = []
+                for item in saved_data.get("move_history", []):
+                    self.move.move_history.append((item[0], item[1], item[2]))
+
+                self.game_over = False
+                self.refresh_board()
+
+                player = self.move.players[self.move.current_player]
+                self.status.config(text=f"Game loaded! Player {player}'s turn.")
+            else:
+                self.status.config(text="Could not load the game.")

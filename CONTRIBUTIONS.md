@@ -71,7 +71,13 @@ Worked example:
 ## Milestone 3 - Final Product (Units 04-05)
 
 | Student | Data structure | Algorithm strategy | Sockets | Concurrency |
+<<<<<<< HEAD
 |---------|---------------|--------------------|---------|-------------|
 | Alvin Joji John  |       60a4e71         |    4e8d756     |     1c6ffc0    |   6c34615          |
 | Caleb Van Kampen | 55486a1 | 2db2420 | caeea7e |             |
+=======
+|---------|----------------|--------------------|---------|-------------|
+| Alvin Joji John  |                |                    |         |             |
+| Caleb Van Kampen | 55486a1 | 2db2420 | caeea7e | 0d1f84b |
+>>>>>>> origin/main
 | Loaghan Vivares  |                |                    |         |             |

@@ -71,26 +71,26 @@ changed and how you tested it.
 
 | Student | AI tool(s) used | Used it for |
 |---------|-----------------|-------------|
-| Alvin Joji John  |                 |             |
-| Caleb Van Kampen  | ChatGPT                | The explanation for my game board, player/move system, and the save/load system.            |
-| Loaghan Vivares  |      |       | 
+| Alvin Joji John |                 |             |
+| Caleb Van Kampen | ChatGPT | The explanation for my game board, player/move system, and the save/load system. |
+| Loaghan Vivares |      |       | 
 
 ### Milestone 2 - Practical Application (explanation only)
 
 | Student | AI tool(s) used | Used it for |
 |---------|-----------------|-------------|
-| Alvin Joji John  |                 |             |
-| Caleb Van Kampen  | ChatGPT                | Explained how argparse works, how command-line arguments are used, and how saved games are loaded into the GUI and the terminal.            |
-| Loaghan Vivares  | Claude | explained main.py raising issue when calling methods from game_board|
-| Loaghan Vivares  | Claude | planning how to approach rooms task|
-| Loaghan Vivares  | Claude | test cases | 
-| Loaghan Vivares  | Claude | features in the README explanations| 
+| Alvin Joji John |                 |             |
+| Caleb Van Kampen | ChatGPT | Explained how argparse works, how command-line arguments are used, and how saved games are loaded into the GUI and the terminal. |
+| Loaghan Vivares | Claude | explained main.py raising issue when calling methods from game_board |
+| Loaghan Vivares | Claude | planning how to approach rooms task |
+| Loaghan Vivares | Claude | test cases | 
+| Loaghan Vivares | Claude | features in the README explanations | 
 
 
 ### Milestone 3 - Final Product (AI-assisted coding allowed)
 
 | Student | AI tool(s) used | Used it for | Generated code? Where, and how you verified it |
 |---------|-----------------|-------------|-----------------------------------------------|
-| Alvin Joji John  |  ChatGPT | Explained stacks, recursive Minimax, socket communication, concurrency, and GUI integration. | Assisted in generating ai_opponent.py, ai_network.py, ai_gui.py, and integration changes in game_board.py. Corrected client references and statistics method calls. Helped with testing as well. |   |                                               |
-| Caleb Van Kampen  |                 |             |                                               |
-| Loaghan Vivares  |                 |             |                                               |
+| Alvin Joji John  |  ChatGPT | Explained stacks, recursive Minimax, socket communication, concurrency, and GUI integration. | Assisted in generating ai_opponent.py, ai_network.py, ai_gui.py, and integration changes in game_board.py. Corrected client references and statistics method calls. Helped with testing as well. |   
+| Caleb Van Kampen | ChatGPT | Helped with move-history stack, hint algorithm, socket communication, and threading | Yes - helped with code for the move-history stack, hint system, GameClient, GameServer, and background threading in GameGUI. I tested the features to make sure that they worked properly. |
+| Loaghan Vivares |                 |             |                                               |
