@@ -91,6 +91,6 @@ changed and how you tested it.
 
 | Student | AI tool(s) used | Used it for | Generated code? Where, and how you verified it |
 |---------|-----------------|-------------|-----------------------------------------------|
-| Alvin Joji John |                 |             |                                               |
+| Alvin Joji John  |  ChatGPT | Explained stacks, recursive Minimax, socket communication, concurrency, and GUI integration. | Assisted in generating ai_opponent.py, ai_network.py, ai_gui.py, and integration changes in game_board.py. Corrected client references and statistics method calls. Helped with testing as well. |   
 | Caleb Van Kampen | ChatGPT | Helped with move-history stack, hint algorithm, socket communication, and threading | Yes - helped with code for the move-history stack, hint system, GameClient, GameServer, and background threading in GameGUI. I tested the features to make sure that they worked properly. |
 | Loaghan Vivares | Claude | Explaining sockets, threads, locks and JSON. Help Writing multiplayer_server.py and multiplayer_client.py, and the online menu options in main.py. Helped with explaining the merge sort and integrating new code with main|tested the multiplayer|
