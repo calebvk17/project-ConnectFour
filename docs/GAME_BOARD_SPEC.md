@@ -1,8 +1,8 @@
-# Game Board, Player/Move System, and Save/Load
+# Game Board, Player/Move System, Move History, and Save/Load
 
 ## What It Does
 
-This feature will manage the Connect Four board, player turns, and moves. It will check whether moves are valid, it will place player pieces on the board, keep track of the game state, and it will allow the game state to be saved and loaded.
+This feature will manage the Connect Four board, player turns, and moves. It will check whether moves are valid, it will place player pieces on the board, keep track of the game state, allow players to undo moves, and it will allow the game state to be saved and loaded.
 
 ## Data Needed
 
@@ -11,6 +11,7 @@ This feature will manage the Connect Four board, player turns, and moves. It wil
 - Current player.
 - Selected column.
 - Player piece (`X` or `O`).
+- Move history.
 - Saved game state.
 
 ## Steps
@@ -22,9 +23,10 @@ This feature will manage the Connect Four board, player turns, and moves. It wil
 5. Place the piece in the lowest available space.
 6. Update the game state.
 7. Switch to the other player.
-8. Allow the current game state to be saved.
-9. Allow a previously saved game to be loaded.
-10. Continue until the game ends.
+8. Allow players to undo their moves.
+9. Allow the current game state to be saved.
+10. Allow a previously saved game to be loaded.
+11. Continue until the game ends.
 
 ## Functions
 
