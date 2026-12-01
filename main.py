@@ -4,6 +4,8 @@
 from game_board import *
 from Leaderboard import *
 from win_check import WinChecker
+from multiplayer_server import MultiplayerServer
+from multiplayer_client import play_online
 import argparse
 
 # Displays the main menu and lets the user choose an option
@@ -12,18 +14,20 @@ def show_menu():
     print("1. Play a game (GUI)")
     print("2. Play a game (Terminal)")
     print("3. View leaderboard")
-    print("4. Quit")
+    print("4. Play online (join a game)")
+    print("5. Host an online game")
+    print("6. Quit")
 
     # Keep asking until the user enters a valid option
     while True:
-        choice = input("\nChoose an option (1-4): ")
+        choice = input("\nChoose an option (1-6): ")
 
         # Return the choice if it is valid
-        if choice in ["1", "2", "3", "4"]:
+        if choice in ["1", "2", "3", "4", "5", "6"]:
             return choice
 
         # Tell the user if they entered something invalid
-        print("\nInvalid option. Please enter 1, 2, 3, or 4.")
+        print("\nInvalid option. Please enter a number from 1 to 6.")
 
 # Gets the command-line arguments when the program starts
 def get_args():
@@ -39,6 +43,19 @@ def get_args():
         "--load",
         action="store_true",
         help="Load a previously saved game when starting"
+    )
+
+    # Address of the online server to host or join
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="server address for online play"
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=5050,
+        help="server port for online play"
     )
 
     # Return the arguments entered by the user
@@ -165,11 +182,26 @@ def main():
         # Option 3: Open the leaderboard window
         elif choice == "3":
 
+            # Online games may have updated the file, so read it again first
+            leaderboard.load()
             leaderboard.leaderboardGUI()
 
-        # Option 4: Save the leaderboard and quit
+        # Option 4: Join an online game as a player
         elif choice == "4":
 
+            play_online(args.host, args.port)
+
+        # Option 5: Host an online game. Press Ctrl+C to stop it and come back here.
+        elif choice == "5":
+
+            server = MultiplayerServer(leaderboard, args.host, args.port)
+            server.start()
+
+        # Option 6: Save the leaderboard and quit
+        elif choice == "6":
+
+            # Read the file again first so results from online games are not overwritten
+            leaderboard.load()
             leaderboard.save()
 
             print("\nLeaderboard saved. Goodbye!")
