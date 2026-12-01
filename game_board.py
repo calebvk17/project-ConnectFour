@@ -3,6 +3,7 @@ import tkinter as tk
 import socket
 import time
 from concurrent.futures import ThreadPoolExecutor
+from ai_network import handle_ai_request
 
 # Handles the game board
 class Board:
@@ -560,6 +561,10 @@ class GameServer:
             }
 
         message_type = message.get("type")
+
+        # Forward AI move requests to the AI handler
+        if message_type == "ai_move":
+            return handle_ai_request(message)
 
         # Handle a save request
         if message_type == "save_game":
